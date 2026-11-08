@@ -84,6 +84,12 @@ export default function FarmerHistoryTable({
   const [draftSearch, setDraftSearch] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
+  // Brief "pressed" state with a small circular spinner inside the Search
+  // and Apply buttons, so a click is clearly acknowledged. The filtering
+  // itself is unchanged; it is just applied a moment later.
+  const [searching, setSearching] = useState(false);
+  const [applyingFilter, setApplyingFilter] = useState(false);
+
   // Refs to each service card, used only to scroll the recently-updated
   // card into view — no other logic touched.
   const cardRefs = useRef({});
@@ -311,8 +317,13 @@ export default function FarmerHistoryTable({
   }, [services, filterFrom, filterTo, searchQuery]);
 
   const applyDateFilter = () => {
-    setFilterFrom(draftFrom);
-    setFilterTo(draftTo);
+    if (applyingFilter) return;
+    setApplyingFilter(true);
+    setTimeout(() => {
+      setFilterFrom(draftFrom);
+      setFilterTo(draftTo);
+      setApplyingFilter(false);
+    }, 350);
   };
 
   const clearDateFilter = () => {
@@ -323,7 +334,12 @@ export default function FarmerHistoryTable({
   };
 
   const applySearch = () => {
-    setSearchQuery(draftSearch);
+    if (searching) return;
+    setSearching(true);
+    setTimeout(() => {
+      setSearchQuery(draftSearch);
+      setSearching(false);
+    }, 350);
   };
 
   const clearSearch = () => {
@@ -427,10 +443,22 @@ export default function FarmerHistoryTable({
             <button
               type="button"
               onClick={applySearch}
-              disabled={!draftSearch}
-              className="w-full bg-[#2B5439] text-white rounded-lg py-2 text-[12px] font-bold disabled:opacity-40 enabled:hover:bg-[#234730] enabled:active:bg-[#1F3D2B] enabled:active:scale-[0.98] transition-all"
+              disabled={!draftSearch || searching}
+              className={`w-full bg-[#2B5439] text-white rounded-lg py-2 text-[12px] font-bold flex items-center justify-center gap-1.5 ${
+                searching ? "disabled:opacity-90" : "disabled:opacity-40"
+              } enabled:hover:bg-[#234730] enabled:active:bg-[#1F3D2B] enabled:active:scale-[0.98] transition-all`}
             >
-              Search
+              {searching ? (
+                <>
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 animate-spin" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3.5" />
+                  <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                  Searching...
+                </>
+              ) : (
+                "Search"
+              )}
             </button>
           </div>
         )}
@@ -508,10 +536,22 @@ export default function FarmerHistoryTable({
             <button
               type="button"
               onClick={applyDateFilter}
-              disabled={!draftFrom && !draftTo}
-              className="w-full bg-[#2B5439] text-white rounded-lg py-2 text-[12px] font-bold disabled:opacity-40 enabled:hover:bg-[#234730] enabled:active:bg-[#1F3D2B] enabled:active:scale-[0.98] transition-all"
+              disabled={(!draftFrom && !draftTo) || applyingFilter}
+              className={`w-full bg-[#2B5439] text-white rounded-lg py-2 text-[12px] font-bold flex items-center justify-center gap-1.5 ${
+                applyingFilter ? "disabled:opacity-90" : "disabled:opacity-40"
+              } enabled:hover:bg-[#234730] enabled:active:bg-[#1F3D2B] enabled:active:scale-[0.98] transition-all`}
             >
-              Apply
+              {applyingFilter ? (
+                <>
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 animate-spin" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3.5" />
+                  <path className="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                  Applying...
+                </>
+              ) : (
+                "Apply"
+              )}
             </button>
           </div>
         )}
