@@ -3,21 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { verifyDeviceRequest } from "../api/authApi";
 
-// Password rule on the login form: at least one uppercase letter and one
-// special character. Set to false to switch the rule off again.
-const REQUIRE_STRONG_PASSWORD = true;
-const hasUppercase = (value) => /[A-Z]/.test(value);
-const hasSpecialChar = (value) => /[^A-Za-z0-9\s]/.test(value);
-
 export default function Login() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
   // NEW: toggle for showing/hiding the password value
   const [showPassword, setShowPassword] = useState(false);
-
-  // Shown when the typed password does not meet the rule above
-  const [ruleError, setRuleError] = useState("");
 
   // NEW: OTP state for new-device approval
   const [showDeviceOtp, setShowDeviceOtp] = useState(false);
@@ -67,18 +58,6 @@ export default function Login() {
     e.preventDefault();
 
     setOtpError("");
-    setRuleError("");
-
-    // Password must have at least one uppercase letter and one special character
-    if (
-      REQUIRE_STRONG_PASSWORD &&
-      (!hasUppercase(password) || !hasSpecialChar(password))
-    ) {
-      setRuleError(
-        "Password must include at least one uppercase letter and one special character."
-      );
-      return;
-    }
 
     const result = await login(
       identifier,
@@ -303,10 +282,7 @@ export default function Login() {
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setRuleError("");
-                  }}
+                  onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   className="w-full bg-[#F5F3EA] border border-transparent rounded-2xl pl-11 pr-11 py-3 text-sm text-[#1F2A22] placeholder:text-[#A9B6AC] focus:outline-none focus:ring-2 focus:ring-[#4C9A5A]/60 focus:bg-white focus:border-[#DCE4DD] transition-all"
                   required
@@ -347,12 +323,6 @@ export default function Login() {
             {localError && (
               <div className="flex items-start gap-2 bg-[#FCEDED] border border-[#F3C6C6] rounded-xl px-3.5 py-2.5">
                 <p className="text-[#C24949] text-xs leading-snug">{localError}</p>
-              </div>
-            )}
-
-            {ruleError && (
-              <div className="flex items-start gap-2 bg-[#FCEDED] border border-[#F3C6C6] rounded-xl px-3.5 py-2.5">
-                <p className="text-[#C24949] text-xs leading-snug">{ruleError}</p>
               </div>
             )}
 
