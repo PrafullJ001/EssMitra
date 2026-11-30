@@ -3,12 +3,21 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { verifyDeviceRequest } from "../api/authApi";
 
+// Password rule on the login form: at least one uppercase letter and one
+// special character. Set to false to switch the rule off again.
+const REQUIRE_STRONG_PASSWORD = true;
+const hasUppercase = (value) => /[A-Z]/.test(value);
+const hasSpecialChar = (value) => /[^A-Za-z0-9\s]/.test(value);
+
 export default function Login() {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
   // NEW: toggle for showing/hiding the password value
   const [showPassword, setShowPassword] = useState(false);
+
+  // Shown when the typed password does not meet the rule above
+  const [ruleError, setRuleError] = useState("");
 
   // NEW: OTP state for new-device approval
   const [showDeviceOtp, setShowDeviceOtp] = useState(false);
@@ -58,6 +67,18 @@ export default function Login() {
     e.preventDefault();
 
     setOtpError("");
+    setRuleError("");
+
+    // Password must have at least one uppercase letter and one special character
+    if (
+      REQUIRE_STRONG_PASSWORD &&
+      (!hasUppercase(password) || !hasSpecialChar(password))
+    ) {
+      setRuleError(
+        "Password must include at least one uppercase letter and one special character."
+      );
+      return;
+    }
 
     const result = await login(
       identifier,
@@ -179,7 +200,7 @@ export default function Login() {
           </p>
 
           <h1 className="text-[26px] leading-tight font-semibold text-white tracking-tight max-w-[260px]">
-            Shree Krishna ESS Services
+            EssMitra
           </h1>
 
           <div className="w-10 h-[2px] rounded-full bg-[#E8A33D]/60 my-3" />
@@ -282,7 +303,10 @@ export default function Login() {
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setRuleError("");
+                  }}
                   placeholder="••••••••"
                   className="w-full bg-[#F5F3EA] border border-transparent rounded-2xl pl-11 pr-11 py-3 text-sm text-[#1F2A22] placeholder:text-[#A9B6AC] focus:outline-none focus:ring-2 focus:ring-[#4C9A5A]/60 focus:bg-white focus:border-[#DCE4DD] transition-all"
                   required
@@ -326,15 +350,21 @@ export default function Login() {
               </div>
             )}
 
-<button
-  type="submit"
-  disabled={loading}
-  className="group w-full flex items-center justify-center gap-2 text-white rounded-2xl py-3.5 font-semibold text-sm shadow-lg shadow-[#2B5439]/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.98] hover:brightness-105 hover:shadow-xl"
-  style={{
-    backgroundImage:
-      "linear-gradient(135deg, #4C9A5A 0%, #2B5439 100%)",
-  }}
->
+            {ruleError && (
+              <div className="flex items-start gap-2 bg-[#FCEDED] border border-[#F3C6C6] rounded-xl px-3.5 py-2.5">
+                <p className="text-[#C24949] text-xs leading-snug">{ruleError}</p>
+              </div>
+            )}
+
+         <button
+           type="submit"
+           disabled={loading}
+           className="group w-full flex items-center justify-center gap-2 text-white rounded-2xl py-3.5 font-semibold text-sm shadow-lg shadow-[#2B5439]/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-[0.98] hover:brightness-105 hover:shadow-xl"
+           style={{
+          backgroundImage:
+          "linear-gradient(135deg, #4C9A5A 0%, #2B5439 100%)",
+          }}
+         >
   {loading ? (
     <svg
       viewBox="0 0 24 24"
