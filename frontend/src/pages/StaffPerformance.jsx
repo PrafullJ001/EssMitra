@@ -194,8 +194,12 @@ export default function StaffPerformance() {
           )}
         </div>
 
-        {loading && <Spinner label="Loading..." />}
-        {error && <p className="text-center text-[#C24949] text-sm py-6">{error}</p>}
+           {loading && <Spinner label="Loading..." />}
+           {!loading && error && (
+         <div className="bg-[#FCEDED] border border-[#F3C6C6] rounded-2xl p-4">
+           <p className="text-sm text-[#C24949]">{error}</p>
+         </div>
+          )}
 
         {!loading && !error && data.length === 0 && (
           <div className="bg-white rounded-[1.5rem] shadow-sm p-6 text-center text-[#8A968C] text-sm">
